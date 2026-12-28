@@ -14,7 +14,7 @@ You need [`uv`](https://docs.astral.sh/uv/) and [`just`](https://just.systems) (
 `uv` fetches Python 3.12 for you if it's missing.
 
 ```bash
-git clone https://github.com/algosaur/inlet
+git clone https://github.com/algosaur-dev/inlet
 cd inlet
 cp .env.example .env   # dev placeholders, not real secrets
 just setup             # venv, deps, migrate + seed the dev db

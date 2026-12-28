@@ -26,6 +26,12 @@ class Status(StrEnum):
     archived = "archived"
 
 
+class Priority(StrEnum):
+    low = "low"
+    normal = "normal"
+    high = "high"
+
+
 class Scope(StrEnum):
     ingest = "ingest"
     admin = "admin"
@@ -43,6 +49,7 @@ class Signal(SQLModel, table=True):
     created_at: datetime = Field(default_factory=utcnow, index=True)
     status: Status = Field(default=Status.new)
     tags: list[str] = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    priority: Priority = Field(default=Priority.normal)
 
 
 class Digest(SQLModel, table=True):
@@ -76,11 +83,13 @@ class SignalCreate(SQLModel):
     author: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=5000)
     tags: list[str] = Field(default_factory=list)
+    priority: Priority = Priority.normal
 
 
 class SignalUpdate(SQLModel):
     status: Status | None = None
     tags: list[str] | None = None
+    priority: Priority | None = None
 
 
 class SignalRead(SQLModel):
@@ -91,6 +100,7 @@ class SignalRead(SQLModel):
     created_at: datetime
     status: Status
     tags: list[str]
+    priority: Priority
 
 
 class DigestRead(SQLModel):

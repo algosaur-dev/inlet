@@ -13,7 +13,7 @@ from inlet.digest import (
     summarize,
     week_bounds,
 )
-from inlet.models import Signal, Source, Status, utcnow
+from inlet.models import Priority, Signal, Source, Status, utcnow
 
 MADRID = ZoneInfo("Europe/Madrid")
 
@@ -63,14 +63,28 @@ def test_summarize_groups_by_tag() -> None:
     }
 
 
+def test_summarize_groups_by_priority() -> None:
+    signals = [
+        Signal(id=1, source=Source.web, author="a", body="b", priority=Priority.high),
+        Signal(id=2, source=Source.web, author="a", body="b"),
+        Signal(id=3, source=Source.web, author="a", body="b", priority=Priority.high),
+    ]
+    assert summarize(signals).by_priority == {
+        Priority.high: 2,
+        Priority.normal: 1,
+        Priority.low: 0,
+    }
+
+
 def test_render_digest_lists_each_bucket() -> None:
     signals = [Signal(id=7, source=Source.email, author="a", body="Crash on\nupload", tags=["bug"])]
     assert render_digest("2026-W46", signals, MADRID) == (
         "# Inlet digest 2026-W46\n"
         "1 signal, 2026-11-09 to 2026-11-15 (Europe/Madrid)\n"
+        "priority: high 0, normal 1, low 0\n"
         "\n"
         "## bug (1)\n"
-        "- #7 [email] Crash on upload\n"
+        "- #7 [email, normal] Crash on upload\n"
     )
 
 

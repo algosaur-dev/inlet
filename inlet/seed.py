@@ -17,7 +17,7 @@ from sqlmodel import Session, select
 
 from inlet.auth import hash_token
 from inlet.db import make_engine
-from inlet.models import ApiKey, Scope, Signal, Source, Status
+from inlet.models import ApiKey, Priority, Scope, Signal, Source, Status
 from inlet.settings import get_settings
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,6 +95,13 @@ SAMPLE: list[tuple[str, Source, str, str, list[str], Status]] = [
     ),
 ]
 
+# Signals that aren't `normal` priority, by author.
+SAMPLE_PRIORITY = {
+    "lee@example.com": Priority.high,
+    "sam@example.com": Priority.high,
+    "anonymous": Priority.low,
+}
+
 
 def migrate(database_url: str) -> None:
     config = Config(str(ROOT / "alembic.ini"))
@@ -119,6 +126,7 @@ def seed(session: Session, tz: ZoneInfo) -> int:
                 body=body,
                 tags=tags,
                 status=status,
+                priority=SAMPLE_PRIORITY.get(author, Priority.normal),
                 created_at=to_utc(local, tz),
             )
         )

@@ -25,6 +25,21 @@ def test_post_signal_stores_it_as_new(client: TestClient, ingest: dict[str, str]
     assert created["tags"] == ["bug"]
 
 
+def test_priority_defaults_to_normal(client: TestClient, ingest: dict[str, str]) -> None:
+    assert post(client, ingest)["priority"] == "normal"
+
+
+def test_priority_can_be_set_explicitly(client: TestClient, ingest: dict[str, str]) -> None:
+    assert post(client, ingest, priority="high")["priority"] == "high"
+
+
+def test_priority_rejects_unknown_values(client: TestClient, ingest: dict[str, str]) -> None:
+    response = client.post(
+        "/signals", json={"author": "a", "body": "b", "priority": "urgent"}, headers=ingest
+    )
+    assert response.status_code == 422
+
+
 def test_post_signal_rejects_an_empty_body(client: TestClient, ingest: dict[str, str]) -> None:
     response = client.post("/signals", json={"author": "a", "body": ""}, headers=ingest)
     assert response.status_code == 422

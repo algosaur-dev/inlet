@@ -19,7 +19,7 @@ from sqlmodel import Session, col, select
 
 from inlet import webhook
 from inlet.db import default_engine
-from inlet.models import Digest, Signal, Status
+from inlet.models import Digest, Priority, Signal, Status
 from inlet.settings import MissingSetting, get_settings
 
 WEEK_RE = re.compile(r"^(\d{4})-W(\d{2})$")
@@ -65,6 +65,7 @@ def signals_for_week(session: Session, week: str, tz: ZoneInfo) -> list[Signal]:
 class DigestStats:
     total: int
     by_tag: dict[str, list[Signal]]
+    by_priority: dict[Priority, int]
 
 
 def summarize(signals: Sequence[Signal]) -> DigestStats:
@@ -73,7 +74,8 @@ def summarize(signals: Sequence[Signal]) -> DigestStats:
         for tag in signal.tags or [UNTAGGED]:
             by_tag.setdefault(tag, []).append(signal)
     total = sum(len(bucket) for bucket in by_tag.values())
-    return DigestStats(total=total, by_tag=dict(sorted(by_tag.items())))
+    by_priority = {p: sum(1 for s in signals if s.priority == p) for p in reversed(Priority)}
+    return DigestStats(total=total, by_tag=dict(sorted(by_tag.items())), by_priority=by_priority)
 
 
 def render_digest(week: str, signals: Sequence[Signal], tz: ZoneInfo) -> str:
@@ -84,10 +86,11 @@ def render_digest(week: str, signals: Sequence[Signal], tz: ZoneInfo) -> str:
     lines = [
         f"# Inlet digest {week}",
         f"{stats.total} {noun}, {monday} to {monday + timedelta(days=6)} ({tz.key})",
+        "priority: " + ", ".join(f"{p} {n}" for p, n in stats.by_priority.items()),
     ]
     for tag, bucket in stats.by_tag.items():
         lines += ["", f"## {tag} ({len(bucket)})"]
-        lines += [f"- #{s.id} [{s.source}] {_one_line(s.body)}" for s in bucket]
+        lines += [f"- #{s.id} [{s.source}, {s.priority}] {_one_line(s.body)}" for s in bucket]
     return "\n".join(lines) + "\n"
 
 

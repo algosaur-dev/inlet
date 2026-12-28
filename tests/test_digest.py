@@ -7,6 +7,7 @@ from sqlmodel import Session
 from inlet.digest import (
     build_digest,
     current_week,
+    iso_week,
     parse_week,
     render_digest,
     signals_for_week,
@@ -61,6 +62,20 @@ def test_summarize_groups_by_tag() -> None:
         "bug": [2],
         "untagged": [3],
     }
+
+
+def test_digest_counts_a_two_tag_signal_once() -> None:
+    signals = [
+        Signal(id=1, source=Source.web, author="a", body="b", tags=["auth"]),
+        Signal(id=2, source=Source.web, author="a", body="b", tags=["bug", "auth"]),
+        Signal(id=3, source=Source.web, author="a", body="b", tags=["bug"]),
+    ]
+    assert summarize(signals).total == 3
+
+
+def test_iso_week() -> None:
+    assert iso_week(datetime(2026, 11, 11, 12, 0, tzinfo=UTC)) == "2026-W46"
+    assert iso_week(datetime(2026, 12, 31, 12, 0, tzinfo=UTC)) == "2026-W53"
 
 
 def test_render_digest_lists_each_bucket() -> None:

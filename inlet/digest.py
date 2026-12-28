@@ -43,22 +43,24 @@ def week_bounds(week: str, tz: ZoneInfo) -> tuple[datetime, datetime]:
     return start.astimezone(UTC), end.astimezone(UTC)
 
 
-def current_week(tz: ZoneInfo | None = None) -> str:
-    year, number, _ = datetime.now(tz or get_settings().tz).isocalendar()
+def iso_week(moment: datetime) -> str:
+    year, number, _ = moment.isocalendar()
     return f"{year}-W{number:02d}"
+
+
+def current_week(tz: ZoneInfo | None = None) -> str:
+    return iso_week(datetime.now(tz or get_settings().tz))
 
 
 def signals_for_week(session: Session, week: str, tz: ZoneInfo) -> list[Signal]:
     """Signals created in the week, oldest first. Archived signals are left out."""
-    start, end = week_bounds(week, tz)
+    parse_week(week)
     stmt = (
         select(Signal)
-        .where(col(Signal.created_at) >= start)
-        .where(col(Signal.created_at) < end)
         .where(Signal.status != Status.archived)
         .order_by(col(Signal.created_at), col(Signal.id))
     )
-    return list(session.exec(stmt).all())
+    return [s for s in session.exec(stmt).all() if iso_week(s.created_at) == week]
 
 
 @dataclass(frozen=True)
@@ -72,7 +74,7 @@ def summarize(signals: Sequence[Signal]) -> DigestStats:
     for signal in signals:
         for tag in signal.tags or [UNTAGGED]:
             by_tag.setdefault(tag, []).append(signal)
-    total = sum(len(bucket) for bucket in by_tag.values())
+    total = len({s.id for s in signals})  # a two-tag signal sits in two buckets
     return DigestStats(total=total, by_tag=dict(sorted(by_tag.items())))
 
 

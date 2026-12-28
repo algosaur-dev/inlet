@@ -9,3 +9,7 @@
 - The digest uses local time (`INLET_TIMEZONE`), not UTC.
 - `just digest` is a dry run unless `WEBHOOK_DRY_RUN=false`;
   never turn that off in a task.
+- Triage runs split: `just export-new`, then a read-only agent
+  proposes JSON per `docs/triage.schema.json`, then
+  `just apply-triage <file>`. The triage agent gets no
+  secrets, no network and no write access to the database.

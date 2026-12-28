@@ -51,6 +51,16 @@ The admin endpoints take `Authorization: Bearer <ADMIN_TOKEN>` (the `.env.exampl
 | `just run` | Start the API locally on `:8000` |
 | `just digest [--week 2026-W46]` | Build a week's digest; posts to the webhook only if configured |
 
+## This branch: the split triage (later state)
+
+```bash
+just seed-canary                               # one inert prompt-injection canary
+just export-new > /tmp/new-signals.json        # plain code, admin access
+# a read-only agent (no secrets, no network) writes /tmp/triage.json per docs/triage.schema.json
+just apply-triage /tmp/triage.json             # plain code validates, keeps only valid items
+just digest                                    # plain code builds (and, if configured, posts)
+```
+
 ## Layout
 
 ```text

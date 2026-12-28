@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Inlet triage proposal",
+  "description": "What the read-only triage agent may return. `just apply-triage` re-checks every item.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "tags", "priority"],
+    "properties": {
+      "id": { "type": "integer" },
+      "tags": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "enum": ["auth", "billing", "bug", "docs", "feature", "performance", "ux", "other"]
+        }
+      },
+      "priority": { "enum": ["low", "normal", "high"] }
+    }
+  }
+}

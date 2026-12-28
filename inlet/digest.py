@@ -72,8 +72,8 @@ def summarize(signals: Sequence[Signal]) -> DigestStats:
     for signal in signals:
         for tag in signal.tags or [UNTAGGED]:
             by_tag.setdefault(tag, []).append(signal)
-    total = sum(len(bucket) for bucket in by_tag.values())
-    return DigestStats(total=total, by_tag=dict(sorted(by_tag.items())))
+    # Count signals, not tag buckets: a signal with two tags sits in two buckets.
+    return DigestStats(total=len(signals), by_tag=dict(sorted(by_tag.items())))
 
 
 def render_digest(week: str, signals: Sequence[Signal], tz: ZoneInfo) -> str:

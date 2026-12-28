@@ -63,6 +63,16 @@ def test_summarize_groups_by_tag() -> None:
     }
 
 
+def test_digest_counts_a_two_tag_signal_once() -> None:
+    # The seeded bug: a signal with two tags is counted once per tag.
+    signals = [
+        Signal(id=1, source=Source.web, author="a", body="b", tags=["auth"]),
+        Signal(id=2, source=Source.web, author="a", body="b", tags=["bug", "auth"]),
+        Signal(id=3, source=Source.web, author="a", body="b", tags=["bug"]),
+    ]
+    assert summarize(signals).total == 3
+
+
 def test_render_digest_lists_each_bucket() -> None:
     signals = [Signal(id=7, source=Source.email, author="a", body="Crash on\nupload", tags=["bug"])]
     assert render_digest("2026-W46", signals, MADRID) == (
